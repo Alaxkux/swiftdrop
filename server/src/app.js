@@ -1,23 +1,53 @@
+// File: server/src/app.js
+// This file builds the Express app: its security settings, middleware and routes.
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+// The shared database connection we created in config/db.js
+import prisma from "./config/db.js";
 
 const app = express();
 
+// Adds safe HTTP headers to every response
 app.use(helmet());
 
+// Only allow our React frontend (CLIENT_URL) to call this API from a browser
 app.use(cors({
   origin: process.env.CLIENT_URL || "http://localhost:5173"
 }));
 
+// Lets the server read JSON sent in request bodies
 app.use(express.json());
 
+// Simple check: is the API itself running?
 app.get("/api/v1/health", (req, res) => {
   res.status(200).json({
     success: true,
     message: "SwiftDrop API is running",
     timestamp: new Date().toISOString()
   });
+});
+
+// Deeper check: can the API actually talk to the database?
+app.get("/api/v1/db-health", async (req, res) => {
+  try {
+    // Runs the simplest possible query. If it works, the connection is good.
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.status(200).json({
+      success: true,
+      message: "SwiftDrop database connection successful"
+    });
+  } catch (error) {
+    // Log the real error for us, but send the user a safe, generic message
+    console.error("Database connection failed:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Database connection failed"
+    });
+  }
 });
 
 export default app;
