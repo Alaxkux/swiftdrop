@@ -1,7 +1,7 @@
 // File: server/prisma/schema.prisma
 // This file describes our database tables in plain text.
 
-// Tells Prisma to generate the JavaScript client we'll import in our code
+// Tells Prisma to generate the JavaScript client we use in our code
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,6 +12,8 @@ datasource db {
   url      = env("DATABASE_URL") // read from server/.env
 }
 
+// ---------- ENUMS (fixed lists of allowed values) ----------
+
 // The four kinds of accounts in SwiftDrop
 enum UserRole {
   CUSTOMER
@@ -20,13 +22,187 @@ enum UserRole {
   ADMIN
 }
 
+// The steps a delivery moves through (PENDING -> ... -> DELIVERED),
+// plus the "something went wrong" endings
+enum DeliveryStatus {
+  PENDING
+  ASSIGNED
+  ACCEPTED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+  CANCELLED
+  RETURNED
+}
+
+// The life of one offer made to one rider
+enum AssignmentStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+// A delivery has one pickup place and one destination place
+enum LocationType {
+  PICKUP
+  DESTINATION
+}
+
+// What the rider drives (used later to match riders to packages)
+enum VehicleType {
+  BICYCLE
+  MOTORCYCLE
+  CAR
+  VAN
+  TRUCK
+}
+
+// ---------- ACCOUNTS ----------
+
 // One shared table for everyone who can log in
 model User {
   id           String   @id @default(uuid()) @db.Uuid // unique ID, generated automatically
   name         String
-  email        String   @unique                       // no two accounts can share an email
-  passwordHash String                                 // we store a scrambled password, never the real one
-  role         UserRole @default(CUSTOMER)            // new accounts are customers unless set otherwise
-  createdAt    DateTime @default(now())               // set once when the row is created
-  updatedAt    DateTime @updatedAt                    // Prisma refreshes this on every update
+  email        String   @unique // no two accounts can share an email
+  passwordHash String // we store a scrambled password, never the real one
+  role         UserRole @default(CUSTOMER) // new accounts are customers unless set otherwise
+  isActive     Boolean  @default(true) // we deactivate accounts instead of deleting them, so history stays safe
+  createdAt    DateTime @default(now()) // set once when the row is created
+  updatedAt    DateTime @updatedAt // Prisma refreshes this on every update
+
+  // Each user can have at most ONE profile of each type (one-to-one)
+  customerProfile CustomerProfile?
+  riderProfile    RiderProfile?
+  businessProfile BusinessProfile?
+}
+
+// Extra details for customers
+model CustomerProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid // @unique = one profile per user
+  phone     String? // the ? means optional
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Link back to the account. Cascade = if the user row is removed, this profile goes too.
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // One customer can have many deliveries (one-to-many)
+  deliveries Delivery[]
+}
+
+// Extra details for riders
+model RiderProfile {
+  id            String       @id @default(uuid()) @db.Uuid
+  userId        String       @unique @db.Uuid
+  phone         String?
+  vehicleType   VehicleType?
+  vehicleNumber String?
+  isAvailable   Boolean      @default(false) // riders start as "not available" until they switch on
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // One rider can receive many assignment offers over time
+  assignments Assignment[]
+}
+
+// Extra details for businesses
+model BusinessProfile {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @db.Uuid
+  businessName String
+  phone        String?
+  address      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries Delivery[]
+}
+
+// ---------- DELIVERIES ----------
+
+// One shipment from pickup to destination
+model Delivery {
+  id                 String         @id @default(uuid()) @db.Uuid
+  trackingNumber     String         @unique // the reference the customer uses to track
+  // Either a customer OR a business creates a delivery, so both are optional.
+  // Our backend will make sure exactly one of them is filled in.
+  customerId         String?        @db.Uuid
+  businessId         String?        @db.Uuid
+  status             DeliveryStatus @default(PENDING)
+  packageDescription String?
+  recipientName      String
+  recipientPhone     String
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  // Restrict = you can't remove a customer/business who still has deliveries.
+  // This protects delivery history from accidental deletion.
+  customer      CustomerProfile?        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  business      BusinessProfile?        @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  locations     DeliveryLocation[]
+  assignments   Assignment[]
+  statusHistory DeliveryStatusHistory[]
+
+  // Indexes make common searches fast (like an index at the back of a book)
+  @@index([customerId])
+  @@index([businessId])
+  @@index([status])
+}
+
+// The pickup and destination addresses for a delivery
+model DeliveryLocation {
+  id         String       @id @default(uuid()) @db.Uuid
+  deliveryId String       @db.Uuid
+  type       LocationType // PICKUP or DESTINATION
+  address    String
+  city       String
+  state      String
+  latitude   Float? // filled in later when we add maps
+  longitude  Float?
+  createdAt  DateTime     @default(now())
+
+  // Cascade = if a delivery is removed, its location slips go with it
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  // A delivery can only have ONE pickup and ONE destination
+  @@unique([deliveryId, type])
+}
+
+// One offer of a delivery to one rider.
+// It's separate from Delivery because a delivery may be offered to several riders.
+model Assignment {
+  id          String           @id @default(uuid()) @db.Uuid
+  deliveryId  String           @db.Uuid
+  riderId     String           @db.Uuid
+  status      AssignmentStatus @default(PENDING)
+  assignedAt  DateTime         @default(now())
+  respondedAt DateTime? // empty until the rider accepts or rejects
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  delivery Delivery     @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  // Restrict = a rider with assignment history can't be removed
+  rider    RiderProfile @relation(fields: [riderId], references: [id], onDelete: Restrict)
+
+  @@index([deliveryId])
+  @@index([riderId, status])
+}
+
+// The diary of every status a delivery has been through
+model DeliveryStatusHistory {
+  id         String         @id @default(uuid()) @db.Uuid
+  deliveryId String         @db.Uuid
+  status     DeliveryStatus
+  note       String? // e.g. "Rider reached pickup point"
+  createdAt  DateTime       @default(now())
+
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  @@index([deliveryId, createdAt])
 }
