@@ -6,6 +6,8 @@ import cors from "cors";
 import helmet from "helmet";
 // The shared database connection we created in config/db.js
 import prisma from "./config/db.js";
+import authRoutes from "./routes/auth.routes.js";
+import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
@@ -49,5 +51,12 @@ app.get("/api/v1/db-health", async (req, res) => {
     });
   }
 });
+
+// Account routes: /api/v1/auth/register, /login, /me
+app.use("/api/v1/auth", authRoutes);
+
+// These two MUST stay at the very bottom, after all routes
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
