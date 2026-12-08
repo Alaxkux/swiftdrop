@@ -7,6 +7,8 @@ import helmet from "helmet";
 // The shared database connection we created in config/db.js
 import prisma from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
+import customerRoutes from "./routes/customer.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -54,6 +56,12 @@ app.get("/api/v1/db-health", async (req, res) => {
 
 // Account routes: /api/v1/auth/register, /login, /me
 app.use("/api/v1/auth", authRoutes);
+
+// Customer-only routes: /api/v1/customers/me
+app.use("/api/v1/customers", customerRoutes);
+
+// Admin-only routes: /api/v1/admin/users
+app.use("/api/v1/admin", adminRoutes);
 
 // These two MUST stay at the very bottom, after all routes
 app.use(notFound);

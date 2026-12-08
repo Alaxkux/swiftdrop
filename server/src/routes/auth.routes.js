@@ -4,21 +4,19 @@
 import { Router } from "express";
 import { register, login, me } from "../controllers/auth.controller.js";
 import { validate } from "../middleware/validate.js";
-import { requireAuth, requireRole } from "../middleware/auth.js";
+import { requireAuth } from "../middleware/auth.js";
+import { loginLimiter, registerLimiter } from "../middleware/rateLimiter.js";
 import { registerSchema, loginSchema } from "../validators/auth.validators.js";
 
 const router = Router();
 
-// Public routes (anyone can call them). validate() runs first.
-router.post("/register", validate(registerSchema), register);
-router.post("/login", validate(loginSchema), login);
+// Public routes. Order matters: limiter first, then validation, then the controller.
+router.post("/register", registerLimiter, validate(registerSchema), register);
+router.post("/login", loginLimiter, validate(loginSchema), login);
 
 // Protected route: must be logged in
 router.get("/me", requireAuth, me);
 
-// TEMPORARY test route to prove role checks work. We'll delete it later.
-router.get("/admin-check", requireAuth, requireRole("ADMIN"), (req, res) => {
-  res.status(200).json({ success: true, message: `Welcome, admin ${req.user.name}` });
-});
+// (The temporary /admin-check route has been removed. Real admin routes live in admin.routes.js)
 
 export default router;

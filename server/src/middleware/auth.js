@@ -7,6 +7,7 @@ import prisma from "../config/db.js";
 import AppError from "../utils/AppError.js";
 import { verifyToken } from "../utils/token.js";
 
+// Checks the login token and loads the user from the database
 export async function requireAuth(req, res, next) {
   // The token arrives as:  Authorization: Bearer <token>
   const header = req.headers.authorization || "";
