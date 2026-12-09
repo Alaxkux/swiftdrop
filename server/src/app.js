@@ -9,6 +9,7 @@ import prisma from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
 import customerRoutes from "./routes/customer.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import deliveryRoutes from "./routes/delivery.routes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -62,6 +63,9 @@ app.use("/api/v1/customers", customerRoutes);
 
 // Admin-only routes: /api/v1/admin/users
 app.use("/api/v1/admin", adminRoutes);
+
+// Delivery routes: /api/v1/deliveries
+app.use("/api/v1/deliveries", deliveryRoutes);
 
 // These two MUST stay at the very bottom, after all routes
 app.use(notFound);

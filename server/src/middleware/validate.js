@@ -8,7 +8,8 @@ export function validate(schema) {
     if (!result.success) {
       // 422 = "I understood your request, but the data is not valid"
       const errors = result.error.issues.map((issue) => ({
-        field: issue.path.join("."),
+        // Rules about the whole body have no field name, so we call them "body"
+        field: issue.path.join(".") || "body",
         message: issue.message
       }));
 
