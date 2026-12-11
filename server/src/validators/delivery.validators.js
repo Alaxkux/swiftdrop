@@ -32,6 +32,8 @@ export const createDeliverySchema = z.object({
   recipientName: z.string().trim().min(2, "Recipient name is too short").max(100),
   recipientPhone: phone,
   packageDescription: z.string().trim().max(500, "Description is too long").optional(),
+  // If the sender doesn't say, we treat it as a small package
+  packageSize: z.enum(["SMALL", "MEDIUM", "LARGE", "EXTRA_LARGE"]).default("SMALL"),
   pickup: locationSchema,
   destination: locationSchema
 });

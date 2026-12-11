@@ -51,13 +51,21 @@ enum LocationType {
   DESTINATION
 }
 
-// What the rider drives (used later to match riders to packages)
+// What the rider drives (used to match riders to packages)
 enum VehicleType {
   BICYCLE
   MOTORCYCLE
   CAR
   VAN
   TRUCK
+}
+
+// How big a package is (decides which vehicles can carry it)
+enum PackageSize {
+  SMALL
+  MEDIUM
+  LARGE
+  EXTRA_LARGE
 }
 
 // ---------- ACCOUNTS ----------
@@ -140,6 +148,7 @@ model Delivery {
   businessId         String?        @db.Uuid
   status             DeliveryStatus @default(PENDING)
   packageDescription String?
+  packageSize        PackageSize    @default(SMALL) // decides which vehicles can carry it
   recipientName      String
   recipientPhone     String
   createdAt          DateTime       @default(now())

@@ -22,6 +22,7 @@ const deliverySelect = {
   trackingNumber: true,
   status: true,
   packageDescription: true,
+  packageSize: true,
   recipientName: true,
   recipientPhone: true,
   createdAt: true,
@@ -39,6 +40,7 @@ const deliveryListSelect = {
   id: true,
   trackingNumber: true,
   status: true,
+  packageSize: true,
   recipientName: true,
   createdAt: true,
   locations: { select: { type: true, address: true, city: true } }
@@ -71,7 +73,14 @@ async function getOwnerFilter(user) {
 }
 
 export async function createDelivery(user, data) {
-  const { recipientName, recipientPhone, packageDescription, pickup, destination } = data;
+  const {
+    recipientName,
+    recipientPhone,
+    packageDescription,
+    packageSize,
+    pickup,
+    destination
+  } = data;
 
   // Who owns this delivery? (decided by the server, never by the request)
   const owner = await getOwnerFilter(user);
@@ -88,6 +97,7 @@ export async function createDelivery(user, data) {
           recipientName,
           recipientPhone,
           packageDescription,
+          packageSize,
           locations: {
             create: [
               { type: "PICKUP", ...pickup },
