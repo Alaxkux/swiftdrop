@@ -195,6 +195,7 @@ model Assignment {
   riderId     String           @db.Uuid
   status      AssignmentStatus @default(PENDING)
   assignedAt  DateTime         @default(now())
+  expiresAt   DateTime? // if the rider hasn't answered by this time, the offer expires
   respondedAt DateTime? // empty until the rider accepts or rejects
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt

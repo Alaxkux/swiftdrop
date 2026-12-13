@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "create-admin": "node scripts/createAdmin.js",
-    "seed:riders": "node scripts/seedTestRiders.js"
+    "seed:riders": "node scripts/seedTestRiders.js",
+    "race:test": "node scripts/raceTest.js"
   },
   "keywords": [],
   "author": "",

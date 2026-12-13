@@ -8,6 +8,7 @@ import {
   updateAvailability,
   shareLocation
 } from "../controllers/rider.controller.js";
+import { listMyAssignments } from "../controllers/assignment.controller.js";
 import { validate } from "../middleware/validate.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import {
@@ -25,5 +26,6 @@ router.get("/profile", getMyProfile);
 router.patch("/profile", validate(updateRiderProfileSchema), updateMyProfile);
 router.patch("/availability", validate(availabilitySchema), updateAvailability);
 router.post("/location", validate(locationSchema), shareLocation);
+router.get("/assignments", listMyAssignments);
 
 export default router;

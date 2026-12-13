@@ -3,6 +3,8 @@
 
 import prisma from "../config/db.js";
 import AppError from "../utils/AppError.js";
+import { ACTIVE_DELIVERY_STATUSES } from "../config/assignment.js";
+import { expireStaleOffers } from "./assignment.service.js";
 
 // Which fields we send back (the account info never includes the password hash)
 const profileSelect = {
@@ -49,12 +51,31 @@ export async function setAvailability(userId, isAvailable) {
   const profile = await getRiderProfile(userId);
 
   // A rider can't go ONLINE until the company knows how to reach them and what they drive.
-  // (Going offline is always allowed.)
   if (isAvailable && (!profile.phone || !profile.vehicleType || !profile.vehicleNumber)) {
     throw new AppError(
       "Complete your profile (phone, vehicle type and vehicle number) before going online",
       422
     );
+  }
+
+  // A rider can't go OFFLINE while holding a job: a waiting offer, or a delivery in progress
+  if (!isAvailable) {
+    // Close timed-out offers first, so an old unanswered offer doesn't block them
+    await expireStaleOffers({ riderId: profile.id });
+
+    const activeJobs = await prisma.assignment.count({
+      where: {
+        riderId: profile.id,
+        OR: [
+          { status: "PENDING" },
+          { status: "ACCEPTED", delivery: { status: { in: ACTIVE_DELIVERY_STATUSES } } }
+        ]
+      }
+    });
+
+    if (activeJobs > 0) {
+      throw new AppError("Finish or decline your current delivery before going offline", 409);
+    }
   }
 
   return prisma.riderProfile.update({
