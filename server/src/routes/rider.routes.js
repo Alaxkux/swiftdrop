@@ -9,6 +9,7 @@ import {
   shareLocation
 } from "../controllers/rider.controller.js";
 import { listMyAssignments } from "../controllers/assignment.controller.js";
+import { updateProgress } from "../controllers/progress.controller.js";
 import { validate } from "../middleware/validate.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import {
@@ -16,6 +17,7 @@ import {
   availabilitySchema,
   locationSchema
 } from "../validators/rider.validators.js";
+import { updateProgressSchema } from "../validators/progress.validators.js";
 
 const router = Router();
 
@@ -27,5 +29,6 @@ router.patch("/profile", validate(updateRiderProfileSchema), updateMyProfile);
 router.patch("/availability", validate(availabilitySchema), updateAvailability);
 router.post("/location", validate(locationSchema), shareLocation);
 router.get("/assignments", listMyAssignments);
+router.patch("/deliveries/:id/status", validate(updateProgressSchema), updateProgress);
 
 export default router;

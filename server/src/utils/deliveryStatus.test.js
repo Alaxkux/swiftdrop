@@ -22,6 +22,15 @@ test("a declined or expired offer sends the delivery back to PENDING", () => {
   assert.equal(canTransition("ASSIGNED", "PENDING"), true);
 });
 
+test("an accepted delivery can be released back to PENDING by an admin", () => {
+  assert.equal(canTransition("ACCEPTED", "PENDING"), true);
+});
+
+test("once the package is with the rider it cannot go back to PENDING", () => {
+  assert.equal(canTransition("PICKED_UP", "PENDING"), false);
+  assert.equal(canTransition("IN_TRANSIT", "PENDING"), false);
+});
+
 test("finished deliveries cannot move anywhere", () => {
   for (const finished of ["DELIVERED", "CANCELLED", "RETURNED"]) {
     for (const target of Object.keys(ALLOWED_TRANSITIONS)) {

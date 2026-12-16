@@ -29,3 +29,16 @@ export const registerLimiter = rateLimit({
     message: "Too many accounts created from this network. Please try again later."
   }
 });
+
+// Public tracking has no login, so we limit it: 100 lookups per 15 minutes per IP.
+// This makes guessing tracking numbers pointless.
+export const trackingLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many tracking requests. Please try again in a few minutes."
+  }
+});

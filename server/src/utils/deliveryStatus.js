@@ -8,7 +8,7 @@ import AppError from "./AppError.js";
 export const ALLOWED_TRANSITIONS = {
   PENDING: ["ASSIGNED", "CANCELLED"],
   ASSIGNED: ["ACCEPTED", "PENDING", "CANCELLED"], // back to PENDING if the rider declines or the offer expires
-  ACCEPTED: ["PICKED_UP", "CANCELLED"],
+  ACCEPTED: ["PICKED_UP", "PENDING", "CANCELLED"], // PENDING = an admin took the rider off the job
   PICKED_UP: ["IN_TRANSIT", "FAILED"],
   IN_TRANSIT: ["DELIVERED", "FAILED"],
   FAILED: ["RETURNED"],

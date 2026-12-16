@@ -12,6 +12,7 @@ import adminRoutes from "./routes/admin.routes.js";
 import deliveryRoutes from "./routes/delivery.routes.js";
 import riderRoutes from "./routes/rider.routes.js";
 import assignmentRoutes from "./routes/assignment.routes.js";
+import trackingRoutes from "./routes/tracking.routes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -66,14 +67,17 @@ app.use("/api/v1/customers", customerRoutes);
 // Admin-only routes: /api/v1/admin/...
 app.use("/api/v1/admin", adminRoutes);
 
-// Delivery routes: /api/v1/deliveries
+// Delivery routes: /api/v1/deliveries (and /:id/tracking)
 app.use("/api/v1/deliveries", deliveryRoutes);
 
-// Rider-only routes: /api/v1/rider/profile, /availability, /location, /assignments
+// Rider-only routes: /api/v1/rider/profile, /availability, /location, /assignments, /deliveries/:id/status
 app.use("/api/v1/rider", riderRoutes);
 
 // Rider answers an offer: /api/v1/assignments/:id/respond
 app.use("/api/v1/assignments", assignmentRoutes);
+
+// PUBLIC tracking by tracking number: /api/v1/track/:trackingNumber
+app.use("/api/v1/track", trackingRoutes);
 
 // These two MUST stay at the very bottom, after all routes
 app.use(notFound);
