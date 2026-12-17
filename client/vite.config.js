@@ -1,11 +1,11 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+// File: client/vite.config.js
+// Settings for Vite, the tool that runs and builds the React app.
 
-// https://vite.dev/config/
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
 export default defineConfig({
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
-  },
-  plugins: [react()],
-})
+  // react() lets Vite understand React; tailwindcss() turns our class names into real CSS
+  plugins: [react(), tailwindcss()]
+});
