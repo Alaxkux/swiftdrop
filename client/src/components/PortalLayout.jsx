@@ -1,12 +1,15 @@
 // File: client/src/components/PortalLayout.jsx
-// The frame around every portal page: a header with the user's name, role and a logout button.
+// The frame around every portal page: a header, a navigation bar, and the page itself.
 
-import { Outlet } from "react-router";
+import { NavLink, Outlet } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
-import { ROLE_LABEL } from "../lib/roles.js";
+import { ROLE_LABEL, ROLE_NAV } from "../lib/roles.js";
 
 export default function PortalLayout() {
   const { user, logout } = useAuth();
+
+  // The links this kind of user sees (an empty list shows no bar at all)
+  const links = ROLE_NAV[user.role] ?? [];
 
   return (
     <div className="min-h-screen">
@@ -32,6 +35,28 @@ export default function PortalLayout() {
           </div>
         </div>
       </header>
+
+      {links.length > 0 && (
+        <nav aria-label="Portal navigation" className="border-b border-line bg-white">
+          <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4">
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                // NavLink tells us whether this link matches the current page, so we can highlight it
+                className={({ isActive }) =>
+                  `whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition ${
+                    isActive ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"
+                  }`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {/* The current portal page appears here */}
       <main className="mx-auto max-w-6xl px-4 py-8">

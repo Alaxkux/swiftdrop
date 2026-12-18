@@ -1,5 +1,6 @@
 // File: client/src/lib/roles.js
-// Where each kind of user lands after logging in, and how their role is displayed.
+// Where each kind of user lands after logging in, how their role is displayed,
+// and which links appear in their portal's navigation bar.
 
 export const ROLE_HOME = {
   CUSTOMER: "/customer",
@@ -13,6 +14,19 @@ export const ROLE_LABEL = {
   RIDER: "Rider",
   BUSINESS: "Business",
   ADMIN: "Admin"
+};
+
+// Navigation links per role. "end: true" means the link is only "active" on that exact address.
+// The other portals get links as we build them.
+export const ROLE_NAV = {
+  CUSTOMER: [
+    { to: "/customer", label: "My deliveries", end: true },
+    { to: "/customer/new", label: "New delivery" },
+    { to: "/track", label: "Track a package" }
+  ],
+  RIDER: [],
+  BUSINESS: [],
+  ADMIN: []
 };
 
 // The home page for a role (unknown roles go back to the login page)
