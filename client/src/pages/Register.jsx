@@ -4,6 +4,8 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router";
 import AuthCard from "../components/AuthCard.jsx";
+import Button from "../components/Button.jsx";
+import ErrorNotice from "../components/ErrorNotice.jsx";
 import FormField from "../components/FormField.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import { homeFor } from "../lib/roles.js";
@@ -59,9 +61,7 @@ export default function Register() {
       await register(details);
       // Success: the user is set and <Navigate> above sends them to their portal
     } catch (err) {
-      const errors = toFieldErrors(err.errors);
-      setFieldErrors(errors);
-      // Show the general message too, unless it only repeats "Validation failed"
+      setFieldErrors(toFieldErrors(err.errors));
       setError(err.status === 422 ? "Please fix the highlighted fields." : err.message);
       setSubmitting(false);
     }
@@ -81,11 +81,7 @@ export default function Register() {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        {error && <ErrorNotice message={error} />}
 
         {/* Choosing the kind of account */}
         <fieldset>
@@ -169,13 +165,9 @@ export default function Register() {
           required
         />
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="submit" size="lg" fullWidth disabled={submitting}>
           {submitting ? "Creating account..." : "Create account"}
-        </button>
+        </Button>
       </form>
     </AuthCard>
   );

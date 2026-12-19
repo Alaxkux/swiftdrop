@@ -2,6 +2,7 @@
 // A button that copies some text to the clipboard and briefly says "Copied!".
 
 import { useEffect, useRef, useState } from "react";
+import Button from "./Button.jsx";
 
 export default function CopyButton({ text, label }) {
   const [copied, setCopied] = useState(false);
@@ -23,12 +24,8 @@ export default function CopyButton({ text, label }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none"
-    >
+    <Button variant="secondary" size="sm" onClick={copy}>
       {copied ? "Copied!" : label}
-    </button>
+    </Button>
   );
 }

@@ -17,15 +17,22 @@ export const ROLE_LABEL = {
 };
 
 // Navigation links per role. "end: true" means the link is only "active" on that exact address.
-// The other portals get links as we build them.
 export const ROLE_NAV = {
   CUSTOMER: [
     { to: "/customer", label: "My deliveries", end: true },
     { to: "/customer/new", label: "New delivery" },
     { to: "/track", label: "Track a package" }
   ],
-  RIDER: [],
-  BUSINESS: [],
+  BUSINESS: [
+    { to: "/business", label: "Deliveries", end: true },
+    { to: "/business/new", label: "New delivery" },
+    { to: "/track", label: "Track a package" }
+  ],
+  RIDER: [
+    { to: "/rider", label: "Dashboard", end: true },
+    { to: "/rider/profile", label: "My profile" },
+    { to: "/track", label: "Track a package" }
+  ],
   ADMIN: []
 };
 

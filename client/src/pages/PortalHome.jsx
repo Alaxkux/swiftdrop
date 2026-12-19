@@ -1,16 +1,20 @@
 // File: client/src/pages/PortalHome.jsx
-// A placeholder landing page for each portal. The real dashboards replace these in later days.
+// A "coming soon" page for a portal that hasn't been built yet, in the normal SwiftDrop look.
 
+import Card from "../components/Card.jsx";
+import EmptyState from "../components/EmptyState.jsx";
+import PageHeader from "../components/PageHeader.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 
-export default function PortalHome({ title, description }) {
+export default function PortalHome({ title, heading, text, icon = "🛠️" }) {
   const { user } = useAuth();
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-muted">Welcome, {user.name}.</p>
-      <p className="mt-1 text-sm text-muted">{description}</p>
-    </section>
+    <>
+      <PageHeader title={title} subtitle={`Welcome, ${user.name}`} />
+      <Card>
+        <EmptyState icon={icon} title={heading} text={text} />
+      </Card>
+    </>
   );
 }

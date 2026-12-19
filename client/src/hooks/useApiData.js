@@ -1,13 +1,16 @@
 // File: client/src/hooks/useApiData.js
 // Loads data from the server and tracks the three "moods": loading, error and success.
 //
-//   const { data, error, loading, reload } = useApiData("/deliveries");
+//   const { data, error, loading, reload, refresh } = useApiData("/deliveries");
 //
 // Options:
 //   auth       - send the login token? (false for public pages)
 //   pollMs     - re-check every N milliseconds (0 = never)
 //   shouldPoll - a function (data) => true/false. Return false to stop re-checking.
 //                Define it OUTSIDE your component, so the timer isn't restarted on every render.
+//
+// reload()  = start over with the loading state (good for a "Try again" button)
+// refresh() = fetch quietly with no loading flash (good right after the user does something)
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.js";
@@ -22,7 +25,7 @@ export function useApiData(path, { auth = true, pollMs = 0, shouldPoll } = {}) {
   // so a slow, older answer can never overwrite a newer one.
   const requestCounter = useRef(0);
 
-  // "silent" loads (the automatic re-checks) don't flash the loading state
+  // "silent" loads (re-checks and refreshes) don't flash the loading state
   const load = useCallback(
     async (silent = false) => {
       const requestId = ++requestCounter.current;
@@ -42,7 +45,7 @@ export function useApiData(path, { auth = true, pollMs = 0, shouldPoll } = {}) {
       } catch (error) {
         if (requestId !== requestCounter.current) return;
 
-        // A failed automatic re-check keeps showing the data we already have
+        // A failed quiet re-check keeps showing the data we already have
         if (silent) return;
 
         setState({ data: null, error, loading: false });
@@ -75,8 +78,8 @@ export function useApiData(path, { auth = true, pollMs = 0, shouldPoll } = {}) {
     return () => clearInterval(timer); // always clean up timers
   }, [pollMs, shouldPoll, load]);
 
-  // A stable "try again" function for retry buttons
   const reload = useCallback(() => load(false), [load]);
+  const refresh = useCallback(() => load(true), [load]);
 
-  return { ...state, reload };
+  return { ...state, reload, refresh };
 }

@@ -3,8 +3,11 @@
 // It only shows what the server's public view allows: status, cities and the timeline.
 
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import Button from "../components/Button.jsx";
+import Card from "../components/Card.jsx";
 import ErrorNotice from "../components/ErrorNotice.jsx";
+import PageHeader from "../components/PageHeader.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import Timeline from "../components/Timeline.jsx";
@@ -24,9 +27,7 @@ function TrackingResult({ trackingNumber }) {
   if (loading) return <Skeleton count={2} className="h-32" />;
 
   if (error?.status === 404) {
-    return (
-      <ErrorNotice message="We couldn't find that tracking number. Please check it and try again." />
-    );
+    return <ErrorNotice message="We couldn't find that tracking number. Please check it and try again." />;
   }
 
   // Includes the "too many requests" message from the server's rate limiter
@@ -36,7 +37,7 @@ function TrackingResult({ trackingNumber }) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+      <Card>
         <p className="font-mono text-sm font-semibold">{tracking.trackingNumber}</p>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <StatusBadge status={tracking.status} />
@@ -45,12 +46,11 @@ function TrackingResult({ trackingNumber }) {
           </p>
         </div>
         <p className="mt-2 text-xs text-muted">Last updated {formatDateTime(tracking.lastUpdated)}</p>
-      </div>
+      </Card>
 
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-        <h2 className="mb-4 text-sm font-semibold">Progress</h2>
+      <Card title="Progress">
         <Timeline steps={tracking.timeline} />
-      </div>
+      </Card>
 
       <p className="text-xs text-muted">
         For privacy, names, phone numbers and street addresses are not shown on this page.
@@ -75,40 +75,27 @@ export default function PublicTracking() {
   }
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <Link to="/" className="text-xl font-bold text-navy">
-          Swift<span className="text-brand">Drop</span>
-        </Link>
-        <Link to="/login" className="text-sm font-medium text-brand hover:underline">
-          Log in
-        </Link>
-      </div>
+    <div className="mx-auto max-w-xl">
+      <PageHeader title="Track a package" subtitle="Enter your tracking number to see where your delivery is." />
 
-      <h1 className="text-xl font-semibold">Track a package</h1>
-      <p className="mt-1 text-sm text-muted">Enter your tracking number to see where your delivery is.</p>
+      <Card>
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <label htmlFor="tracking-number" className="sr-only">
+            Tracking number
+          </label>
+          <input
+            id="tracking-number"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder="SD-20261216-ABC123"
+            autoComplete="off"
+            className="w-full rounded-lg border border-line bg-white px-3 py-2 font-mono text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
+          />
+          <Button type="submit">Track</Button>
+        </form>
+      </Card>
 
-      <form onSubmit={handleSubmit} className="mt-5 flex gap-2">
-        <label htmlFor="tracking-number" className="sr-only">
-          Tracking number
-        </label>
-        <input
-          id="tracking-number"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder="SD-20261216-ABC123"
-          autoComplete="off"
-          className="w-full rounded-lg border border-line bg-white px-3 py-2 font-mono text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
-        />
-        <button
-          type="submit"
-          className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-        >
-          Track
-        </button>
-      </form>
-
-      <div className="mt-6">{trackingNumber && <TrackingResult trackingNumber={trackingNumber} />}</div>
-    </main>
+      <div className="mt-5">{trackingNumber && <TrackingResult trackingNumber={trackingNumber} />}</div>
+    </div>
   );
 }

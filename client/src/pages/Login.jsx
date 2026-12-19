@@ -4,6 +4,8 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import AuthCard from "../components/AuthCard.jsx";
+import Button from "../components/Button.jsx";
+import ErrorNotice from "../components/ErrorNotice.jsx";
 import FormField from "../components/FormField.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import { homeFor } from "../lib/roles.js";
@@ -60,12 +62,7 @@ export default function Login() {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* role="alert" makes screen readers read the error out immediately */}
-        {error && (
-          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        {error && <ErrorNotice message={error} />}
 
         <FormField
           label="Email"
@@ -89,13 +86,9 @@ export default function Login() {
           required
         />
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="submit" size="lg" fullWidth disabled={submitting}>
           {submitting ? "Signing in..." : "Log in"}
-        </button>
+        </Button>
       </form>
     </AuthCard>
   );

@@ -1,16 +1,19 @@
 // File: client/src/pages/NotFound.jsx
 // Shown for any address that doesn't exist.
 
-import { Link } from "react-router";
+import Button from "../components/Button.jsx";
+import Card from "../components/Card.jsx";
+import EmptyState from "../components/EmptyState.jsx";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-      <p className="text-5xl font-bold text-navy">404</p>
-      <p className="mt-2 text-muted">We couldn't find that page.</p>
-      <Link to="/" className="mt-4 text-sm font-medium text-brand hover:underline">
-        Go back home
-      </Link>
-    </main>
+    <Card className="mx-auto max-w-md">
+      <EmptyState
+        icon="🧭"
+        title="Page not found"
+        text="We couldn't find that page. It may have moved, or the address may be mistyped."
+        action={<Button to="/">Go back home</Button>}
+      />
+    </Card>
   );
 }

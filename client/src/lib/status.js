@@ -1,5 +1,5 @@
 // File: client/src/lib/status.js
-// How each delivery status looks to a CUSTOMER: a friendly label and a colour.
+// How each delivery status looks to people: a friendly label and a colour.
 
 export const STATUS_STYLES = {
   PENDING: { label: "Looking for a rider", classes: "bg-amber-100 text-amber-800" },
@@ -19,6 +19,14 @@ const FALLBACK_STYLE = { label: "Unknown status", classes: "bg-gray-200 text-gra
 export function getStatusStyle(status) {
   return STATUS_STYLES[status] ?? FALLBACK_STYLE;
 }
+
+// Plain names for package sizes
+export const SIZE_LABELS = {
+  SMALL: "Small",
+  MEDIUM: "Medium",
+  LARGE: "Large",
+  EXTRA_LARGE: "Extra large"
+};
 
 // After these statuses nothing more will happen, so we can stop checking for updates
 export const FINISHED_STATUSES = ["DELIVERED", "CANCELLED", "RETURNED"];
