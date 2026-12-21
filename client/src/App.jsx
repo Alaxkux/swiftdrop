@@ -8,7 +8,6 @@ import PortalLayout from "./components/PortalLayout.jsx";
 import PublicLayout from "./components/PublicLayout.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
-import PortalHome from "./pages/PortalHome.jsx";
 import RootRedirect from "./pages/RootRedirect.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import PublicTracking from "./pages/PublicTracking.jsx";
@@ -17,6 +16,8 @@ import CreateDelivery from "./pages/deliveries/CreateDelivery.jsx";
 import DeliveryDetail from "./pages/deliveries/DeliveryDetail.jsx";
 import RiderDashboard from "./pages/rider/RiderDashboard.jsx";
 import RiderProfile from "./pages/rider/RiderProfile.jsx";
+import AdminDeliveries from "./pages/admin/AdminDeliveries.jsx";
+import AdminDeliveryDetail from "./pages/admin/AdminDeliveryDetail.jsx";
 
 export default function App() {
   return (
@@ -60,19 +61,11 @@ export default function App() {
         </Route>
       </Route>
 
-      {/* Admin portal: screens arrive in the admin days */}
+      {/* Admin portal */}
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
         <Route element={<PortalLayout />}>
-          <Route
-            path="/admin"
-            element={
-              <PortalHome
-                title="Admin portal"
-                heading="Admin tools are on the way"
-                text="Delivery operations, rider management and reports will live here."
-              />
-            }
-          />
+          <Route path="/admin" element={<AdminDeliveries />} />
+          <Route path="/admin/deliveries/:id" element={<AdminDeliveryDetail />} />
         </Route>
       </Route>
     </Routes>

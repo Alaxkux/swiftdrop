@@ -33,7 +33,10 @@ export const ROLE_NAV = {
     { to: "/rider/profile", label: "My profile" },
     { to: "/track", label: "Track a package" }
   ],
-  ADMIN: []
+  ADMIN: [
+    { to: "/admin", label: "Deliveries", end: true },
+    { to: "/track", label: "Track a package" }
+  ]
 };
 
 // The home page for a role (unknown roles go back to the login page)
