@@ -14,6 +14,8 @@ import deliveryRoutes from "./routes/delivery.routes.js";
 import riderRoutes from "./routes/rider.routes.js";
 import assignmentRoutes from "./routes/assignment.routes.js";
 import trackingRoutes from "./routes/tracking.routes.js";
+import paymentRoutes from "./routes/payment.routes.js";
+import { webhook as paymentWebhook } from "./controllers/payment.controller.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { apiLimiter } from "./middleware/apiLimiter.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
@@ -35,6 +37,10 @@ app.use(helmet());
 
 // Only the websites we list (CLIENT_URL, comma separated) may call the API from a browser
 app.use(cors(buildCorsOptions(parseOrigins(process.env.CLIENT_URL))));
+
+// The Paystack webhook MUST come BEFORE express.json(). Its signature covers the exact raw bytes,
+// so this route reads the body as raw bytes and leaves it unparsed.
+app.post("/api/v1/payments/webhook", express.raw({ type: "*/*", limit: "100kb" }), paymentWebhook);
 
 // Read JSON bodies, but refuse anything over 10 KB (our biggest real request is well under 2 KB)
 app.use(express.json({ limit: "10kb" }));
@@ -92,6 +98,9 @@ app.use("/api/v1/assignments", assignmentRoutes);
 
 // PUBLIC tracking by tracking number: /api/v1/track/:trackingNumber
 app.use("/api/v1/track", trackingRoutes);
+
+// Payments for customers and businesses: /api/v1/payments/initialize, /verify/:reference, /delivery/:id
+app.use("/api/v1/payments", paymentRoutes);
 
 // These two MUST stay at the very bottom, after all routes
 app.use(notFound);

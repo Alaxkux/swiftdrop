@@ -10,7 +10,8 @@
     "create-admin": "node scripts/createAdmin.js",
     "seed:riders": "node scripts/seedTestRiders.js",
     "race:test": "node scripts/raceTest.js",
-    "socket:test": "node scripts/socketTest.js"
+    "socket:test": "node scripts/socketTest.js",
+    "webhook:test": "node scripts/webhookTest.js"
   },
   "keywords": [],
   "author": "",

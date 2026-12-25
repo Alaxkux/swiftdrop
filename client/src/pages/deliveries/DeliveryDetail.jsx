@@ -1,8 +1,10 @@
+
 // File: client/src/pages/deliveries/DeliveryDetail.jsx
 // One delivery, with live tracking. Updates arrive instantly through the live connection,
 // and a slow timer is only a safety net. Shared by the customer and business portals.
 
 import { useParams } from "react-router";
+import PaymentCard from "../../components/PaymentCard.jsx";
 import Card from "../../components/Card.jsx";
 import CopyButton from "../../components/CopyButton.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
@@ -20,24 +22,35 @@ import { stillMoving } from "../../lib/status.js";
 
 const POLL_MS = 15000;
 
-// The map card appears from the moment a rider is assigned (it explains when the map will show up)
+// The map card appears from the moment a rider is assigned.
+// LiveMap handles when the actual rider location becomes available.
 const MAP_STATUSES = ["ACCEPTED", "PICKED_UP", "IN_TRANSIT"];
 
-// "12 Allen Avenue, Ikeja, Lagos"
-const formatAddress = (place) => (place ? `${place.address}, ${place.city}, ${place.state}` : "");
+// Format an address into a readable string.
+const formatAddress = (place) =>
+  place
+    ? `${place.address}, ${place.city}, ${place.state}`
+    : "";
 
 export default function DeliveryDetail() {
   const { user } = useAuth();
-  const base = homeFor(user.role); // "/customer" or "/business"
+  const base = homeFor(user.role);
   const { id } = useParams();
 
-  // encodeURIComponent makes sure odd characters in the address can never change the route
-  const { data, error, loading, reload } = useApiData(`/deliveries/${encodeURIComponent(id)}/tracking`, {
-    pollMs: POLL_MS,
-    shouldPoll: stillMoving
-  });
+  // Updates arrive through the live connection.
+  // Polling remains as a fallback.
+  const { data, error, loading, reload } = useApiData(
+    `/deliveries/${encodeURIComponent(id)}/tracking`,
+    {
+      pollMs: POLL_MS,
+      shouldPoll: stillMoving
+    }
+  );
 
-  const back = { to: base, label: "All deliveries" };
+  const back = {
+    to: base,
+    label: "All deliveries"
+  };
 
   if (loading) {
     return (
@@ -48,7 +61,8 @@ export default function DeliveryDetail() {
     );
   }
 
-  // The server answers 404 for a delivery that doesn't exist OR isn't yours
+  // The server answers 404 for a delivery that doesn't exist
+  // or isn't accessible to the current user.
   if (error?.status === 404) {
     return (
       <div className="mx-auto max-w-3xl">
@@ -68,24 +82,41 @@ export default function DeliveryDetail() {
     return (
       <div className="mx-auto max-w-3xl">
         <PageHeader title="Delivery" back={back} />
-        <ErrorNotice message={error.message} onRetry={reload} />
+        <ErrorNotice
+          message={error.message}
+          onRetry={reload}
+        />
       </div>
     );
   }
 
   const tracking = data.tracking;
-  const publicLink = `${window.location.origin}/track/${encodeURIComponent(tracking.trackingNumber)}`;
+
+  const publicLink =
+    `${window.location.origin}/track/${encodeURIComponent(
+      tracking.trackingNumber
+    )}`;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader
         back={back}
-        title={<span className="font-mono">{tracking.trackingNumber}</span>}
+        title={
+          <span className="font-mono">
+            {tracking.trackingNumber}
+          </span>
+        }
         subtitle="Tracking number"
         actions={
           <>
-            <CopyButton text={tracking.trackingNumber} label="Copy number" />
-            <CopyButton text={publicLink} label="Copy tracking link" />
+            <CopyButton
+              text={tracking.trackingNumber}
+              label="Copy number"
+            />
+            <CopyButton
+              text={publicLink}
+              label="Copy tracking link"
+            />
           </>
         }
       />
@@ -94,19 +125,29 @@ export default function DeliveryDetail() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <StatusBadge status={tracking.status} />
+
           <p className="text-sm text-ink">
             {tracking.from} → {tracking.to}
           </p>
         </div>
+
         <p className="mt-2 text-xs text-muted">
           Last updated {formatDateTime(tracking.lastUpdated)}
-          {stillMoving(data) && " · this page updates automatically"}
+          {stillMoving(data) &&
+            " · this page updates automatically"}
         </p>
       </Card>
 
-      {/* Where the rider is (the server decides what may be shown, and when) */}
+      {/* Payment information */}
+      <PaymentCard deliveryId={id} />
+
+      {/* Where the rider is */}
+      {/* The server decides what location information may be shown and when. */}
       {MAP_STATUSES.includes(tracking.status) && (
-        <LiveMap path={`/deliveries/${encodeURIComponent(id)}/rider-location`} deliveryId={id} />
+        <LiveMap
+          path={`/deliveries/${encodeURIComponent(id)}/rider-location`}
+          deliveryId={id}
+        />
       )}
 
       {/* The journey so far */}
@@ -118,15 +159,23 @@ export default function DeliveryDetail() {
       <Card title="Details">
         <dl className="space-y-3 text-sm">
           <div>
-            <dt className="text-xs text-muted">Recipient</dt>
+            <dt className="text-xs text-muted">
+              Recipient
+            </dt>
             <dd>{tracking.recipientName}</dd>
           </div>
+
           <div>
-            <dt className="text-xs text-muted">Pickup</dt>
+            <dt className="text-xs text-muted">
+              Pickup
+            </dt>
             <dd>{formatAddress(tracking.pickup)}</dd>
           </div>
+
           <div>
-            <dt className="text-xs text-muted">Destination</dt>
+            <dt className="text-xs text-muted">
+              Destination
+            </dt>
             <dd>{formatAddress(tracking.destination)}</dd>
           </div>
         </dl>

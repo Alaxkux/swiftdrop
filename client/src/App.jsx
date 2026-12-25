@@ -18,6 +18,7 @@ import RiderDashboard from "./pages/rider/RiderDashboard.jsx";
 import RiderProfile from "./pages/rider/RiderProfile.jsx";
 import AdminDeliveries from "./pages/admin/AdminDeliveries.jsx";
 import AdminDeliveryDetail from "./pages/admin/AdminDeliveryDetail.jsx";
+import PaymentReturn from "./pages/PaymentReturn.jsx";
 
 export default function App() {
   return (
@@ -50,6 +51,13 @@ export default function App() {
           <Route path="/business" element={<DeliveriesList />} />
           <Route path="/business/new" element={<CreateDelivery />} />
           <Route path="/business/deliveries/:id" element={<DeliveryDetail />} />
+        </Route>
+      </Route>
+
+      {/* Payment return: customers and businesses land here after paying on Paystack */}
+      <Route element={<ProtectedRoute allowedRoles={["CUSTOMER", "BUSINESS"]} />}>
+        <Route element={<PortalLayout />}>
+          <Route path="/pay/return" element={<PaymentReturn />} />
         </Route>
       </Route>
 

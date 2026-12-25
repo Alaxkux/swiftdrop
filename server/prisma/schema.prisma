@@ -161,6 +161,7 @@ model Delivery {
   locations     DeliveryLocation[]
   assignments   Assignment[]
   statusHistory DeliveryStatusHistory[]
+  payments      Payment[]
 
   // Indexes make common searches fast (like an index at the back of a book)
   @@index([customerId])
@@ -219,4 +220,29 @@ model DeliveryStatusHistory {
   delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
 
   @@index([deliveryId, createdAt])
+}
+
+// How a payment attempt is going
+enum PaymentStatus {
+  INITIATED
+  SUCCESS
+  FAILED
+}
+
+// One attempt to pay for a delivery. Amounts are in kobo (1 naira = 100 kobo): whole numbers, never decimals.
+model Payment {
+  id         String        @id @default(uuid()) @db.Uuid
+  deliveryId String        @db.Uuid
+  reference  String        @unique // our reference, also sent to Paystack
+  amountKobo Int
+  currency   String        @default("NGN")
+  status     PaymentStatus @default(INITIATED)
+  paidAt     DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  // Restrict = a delivery with payment history can't be removed
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
+
+  @@index([deliveryId, status])
 }
