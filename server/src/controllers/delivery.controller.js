@@ -3,6 +3,7 @@
 
 import { createDelivery, listDeliveries, getDeliveryById } from "../services/delivery.service.js";
 import { getPagination } from "../utils/pagination.js";
+import { notifyDelivery } from "../realtime/notify.js";
 
 // POST /api/v1/deliveries
 export async function create(req, res) {
@@ -14,6 +15,9 @@ export async function create(req, res) {
     message: "Delivery created",
     data: { delivery }
   });
+
+  // Tell the admins (and the owner's other open pages) that there's a new delivery
+  notifyDelivery(delivery.id);
 }
 
 // GET /api/v1/deliveries?page=1&limit=20

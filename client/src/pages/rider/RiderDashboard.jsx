@@ -1,6 +1,6 @@
 // File: client/src/pages/rider/RiderDashboard.jsx
 // The rider's home: availability, location, incoming offers and the active delivery.
-// It quietly re-checks for new offers every 10 seconds.
+// New offers arrive instantly through the live connection (a slow timer is only a safety net).
 
 import { useCallback, useEffect, useState } from "react";
 import Card from "../../components/Card.jsx";
@@ -11,6 +11,7 @@ import Skeleton from "../../components/Skeleton.jsx";
 import StatCard from "../../components/StatCard.jsx";
 import AvailabilityCard from "../../components/rider/AvailabilityCard.jsx";
 import JobCard from "../../components/rider/JobCard.jsx";
+import LiveShareCard from "../../components/rider/LiveShareCard.jsx";
 import LocationCard from "../../components/rider/LocationCard.jsx";
 import OfferCard from "../../components/rider/OfferCard.jsx";
 import { useApiData } from "../../hooks/useApiData.js";
@@ -19,7 +20,7 @@ import { timeAgo } from "../../lib/format.js";
 
 const ASSIGNMENT_POLL_MS = 10000;
 
-// Always keep checking for offers (defined outside the component so the timer isn't restarted every render)
+// Always keep the safety-net timer going (defined outside the component so it isn't restarted every render)
 const always = () => true;
 
 export default function RiderDashboard() {
@@ -152,6 +153,9 @@ export default function RiderDashboard() {
         <div className="space-y-6">
           <AvailabilityCard profile={profile} onChanged={handleChanged} />
           <LocationCard profile={profile} onChanged={handleChanged} />
+
+          {/* Only while holding a delivery. The "key" makes a NEW delivery start with a fresh, switched-off card. */}
+          {jobs.length > 0 && <LiveShareCard key={jobs.map((job) => job.id).join(",")} />}
         </div>
       </div>
     </>

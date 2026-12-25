@@ -1,12 +1,13 @@
 // File: client/src/pages/deliveries/DeliveryDetail.jsx
-// One delivery, with live-ish tracking. The page re-checks every 15 seconds until the delivery is finished.
-// Shared by the customer and business portals.
+// One delivery, with live tracking. Updates arrive instantly through the live connection,
+// and a slow timer is only a safety net. Shared by the customer and business portals.
 
 import { useParams } from "react-router";
 import Card from "../../components/Card.jsx";
 import CopyButton from "../../components/CopyButton.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 import ErrorNotice from "../../components/ErrorNotice.jsx";
+import LiveMap from "../../components/LiveMap.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
 import Skeleton from "../../components/Skeleton.jsx";
 import StatusBadge from "../../components/StatusBadge.jsx";
@@ -18,6 +19,9 @@ import { homeFor } from "../../lib/roles.js";
 import { stillMoving } from "../../lib/status.js";
 
 const POLL_MS = 15000;
+
+// The map card appears from the moment a rider is assigned (it explains when the map will show up)
+const MAP_STATUSES = ["ACCEPTED", "PICKED_UP", "IN_TRANSIT"];
 
 // "12 Allen Avenue, Ikeja, Lagos"
 const formatAddress = (place) => (place ? `${place.address}, ${place.city}, ${place.state}` : "");
@@ -99,6 +103,11 @@ export default function DeliveryDetail() {
           {stillMoving(data) && " · this page updates automatically"}
         </p>
       </Card>
+
+      {/* Where the rider is (the server decides what may be shown, and when) */}
+      {MAP_STATUSES.includes(tracking.status) && (
+        <LiveMap path={`/deliveries/${encodeURIComponent(id)}/rider-location`} deliveryId={id} />
+      )}
 
       {/* The journey so far */}
       <Card title="Progress">

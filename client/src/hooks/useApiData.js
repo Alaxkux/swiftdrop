@@ -11,12 +11,17 @@
 //
 // reload()  = start over with the loading state (good for a "Try again" button)
 // refresh() = fetch quietly with no loading flash (good right after the user does something)
+//
+// LIVE UPDATES: for logged-in requests, when the server rings the "refresh" doorbell the data is
+// quietly re-fetched. While the live connection works, the timer slows down to a safety net.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.js";
+import { useLive } from "./useLive.js";
 
 export function useApiData(path, { auth = true, pollMs = 0, shouldPoll } = {}) {
   const [state, setState] = useState({ data: null, error: null, loading: true });
+  const { connected, subscribe } = useLive();
 
   // The newest data, readable inside the timer without restarting it
   const latestData = useRef(null);
@@ -64,19 +69,40 @@ export function useApiData(path, { auth = true, pollMs = 0, shouldPoll } = {}) {
     };
   }, [load]);
 
+  // LIVE: when the server rings the doorbell, quietly re-fetch (public pages have no live connection)
+  useEffect(() => {
+    if (!auth) return;
+
+    let timer = null;
+
+    const unsubscribe = subscribe(() => {
+      // Several rings close together become ONE re-fetch
+      clearTimeout(timer);
+      timer = setTimeout(() => load(true), 250);
+    });
+
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [auth, subscribe, load]);
+
+  // While the live connection works, the timer is only a slow safety net (6x slower)
+  const effectivePollMs = pollMs && auth && connected ? pollMs * 6 : pollMs;
+
   // Optional automatic re-checking
   useEffect(() => {
-    if (!pollMs) return;
+    if (!effectivePollMs) return;
 
     const timer = setInterval(() => {
       if (document.hidden) return; // nobody is looking at this tab, so don't bother the server
       if (shouldPoll && !shouldPoll(latestData.current)) return; // finished: stop re-checking
 
       load(true);
-    }, pollMs);
+    }, effectivePollMs);
 
     return () => clearInterval(timer); // always clean up timers
-  }, [pollMs, shouldPoll, load]);
+  }, [effectivePollMs, shouldPoll, load]);
 
   const reload = useCallback(() => load(false), [load]);
   const refresh = useCallback(() => load(true), [load]);

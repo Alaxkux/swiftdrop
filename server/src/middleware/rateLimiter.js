@@ -1,5 +1,5 @@
 // File: server/src/middleware/rateLimiter.js
-// Limits how often one IP address can hit sensitive routes.
+// Limits how often one IP address (or one person) can hit sensitive routes.
 // Note: counts live in memory, so they reset whenever the server restarts.
 
 import rateLimit from "express-rate-limit";
@@ -40,5 +40,20 @@ export const trackingLimiter = rateLimit({
   message: {
     success: false,
     message: "Too many tracking requests. Please try again in a few minutes."
+  }
+});
+
+// Location updates: at most 30 per minute PER RIDER (the app sends about 6 a minute).
+// We count per logged-in rider, not per IP, because riders on one mobile network share an address.
+// This runs after requireAuth, so req.user is always there.
+export const locationLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  keyGenerator: (req) => req.user.id,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many location updates. Please slow down."
   }
 });

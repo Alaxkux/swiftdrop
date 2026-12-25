@@ -6,6 +6,7 @@ import cors from "cors";
 import helmet from "helmet";
 // The shared database connection we created in config/db.js
 import prisma from "./config/db.js";
+import { buildCorsOptions, parseOrigins } from "./config/cors.js";
 import authRoutes from "./routes/auth.routes.js";
 import customerRoutes from "./routes/customer.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
@@ -13,20 +14,33 @@ import deliveryRoutes from "./routes/delivery.routes.js";
 import riderRoutes from "./routes/rider.routes.js";
 import assignmentRoutes from "./routes/assignment.routes.js";
 import trackingRoutes from "./routes/tracking.routes.js";
+import { requestLogger } from "./middleware/requestLogger.js";
+import { apiLimiter } from "./middleware/apiLimiter.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
-// Adds safe HTTP headers to every response
+// Behind a proxy (when deployed) every visitor looks like the proxy's address, which would make
+// the rate limits count everyone together. TRUST_PROXY=1 tells Express to read the real address.
+// Leave it unset when running locally.
+if (process.env.TRUST_PROXY) {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY));
+}
+
+// Log first, so even refused requests are recorded
+app.use(requestLogger);
+
+// Adds safe HTTP headers to every response (and hides which software we run)
 app.use(helmet());
 
-// Only allow our React frontend (CLIENT_URL) to call this API from a browser
-app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:5173"
-}));
+// Only the websites we list (CLIENT_URL, comma separated) may call the API from a browser
+app.use(cors(buildCorsOptions(parseOrigins(process.env.CLIENT_URL))));
 
-// Lets the server read JSON sent in request bodies
-app.use(express.json());
+// Read JSON bodies, but refuse anything over 10 KB (our biggest real request is well under 2 KB)
+app.use(express.json({ limit: "10kb" }));
+
+// A ceiling on requests per visitor for everything under /api
+app.use("/api", apiLimiter);
 
 // Simple check: is the API itself running?
 app.get("/api/v1/health", (req, res) => {
@@ -67,10 +81,10 @@ app.use("/api/v1/customers", customerRoutes);
 // Admin-only routes: /api/v1/admin/...
 app.use("/api/v1/admin", adminRoutes);
 
-// Delivery routes: /api/v1/deliveries (and /:id/tracking)
+// Delivery routes: /api/v1/deliveries (and /:id/tracking, /:id/rider-location)
 app.use("/api/v1/deliveries", deliveryRoutes);
 
-// Rider-only routes: /api/v1/rider/profile, /availability, /location, /assignments, /deliveries/:id/status
+// Rider-only routes: /api/v1/rider/...
 app.use("/api/v1/rider", riderRoutes);
 
 // Rider answers an offer: /api/v1/assignments/:id/respond

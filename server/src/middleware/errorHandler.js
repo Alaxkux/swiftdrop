@@ -7,7 +7,7 @@ import AppError from "../utils/AppError.js";
 export function notFound(req, res) {
   res.status(404).json({
     success: false,
-    message: `Route not found: ${req.method} ${req.originalUrl}`
+    message: `Route not found: ${req.method} ${req.originalUrl.split("?")[0]}`
   });
 }
 
@@ -23,12 +23,17 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ success: false, message: "Request body is not valid JSON" });
   }
 
+  // The request body was bigger than our limit
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ success: false, message: "Request body is too large" });
+  }
+
   // Database "this value must be unique" error (e.g. two people signing up at the same instant)
   if (err.code === "P2002") {
     return res.status(409).json({ success: false, message: "A record with these details already exists" });
   }
 
-  // Anything else is OUR bug: log the details for us, send a safe message to the user
+  // Anything else is OUR bug: log it for us (never the request body), send a safe message to the user
   console.error("Unexpected error:", err);
   res.status(500).json({ success: false, message: "Something went wrong on our side" });
 }

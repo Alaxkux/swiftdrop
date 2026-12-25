@@ -7,6 +7,7 @@ import {
   setAvailability,
   updateLocation
 } from "../services/rider.service.js";
+import { notifyLocation } from "../realtime/notify.js";
 
 // GET /api/v1/rider/profile
 export async function getMyProfile(req, res) {
@@ -47,4 +48,7 @@ export async function shareLocation(req, res) {
     message: "Location updated",
     data: { location }
   });
+
+  // Ring the owners of any delivery this rider is carrying (nothing is sent if there is none)
+  notifyLocation(req.user.id);
 }

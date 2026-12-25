@@ -12,6 +12,7 @@ import { listMyAssignments } from "../controllers/assignment.controller.js";
 import { updateProgress } from "../controllers/progress.controller.js";
 import { validate } from "../middleware/validate.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
+import { locationLimiter } from "../middleware/rateLimiter.js";
 import {
   updateRiderProfileSchema,
   availabilitySchema,
@@ -27,7 +28,7 @@ router.use(requireAuth, requireRole("RIDER"));
 router.get("/profile", getMyProfile);
 router.patch("/profile", validate(updateRiderProfileSchema), updateMyProfile);
 router.patch("/availability", validate(availabilitySchema), updateAvailability);
-router.post("/location", validate(locationSchema), shareLocation);
+router.post("/location", locationLimiter, validate(locationSchema), shareLocation);
 router.get("/assignments", listMyAssignments);
 router.patch("/deliveries/:id/status", validate(updateProgressSchema), updateProgress);
 

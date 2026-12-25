@@ -11,6 +11,7 @@ import {
   releaseDelivery,
   reassignDelivery
 } from "../services/adminDelivery.service.js";
+import { notifyDelivery } from "../realtime/notify.js";
 
 // GET /api/v1/admin/deliveries?status=PENDING&q=SD-2026&page=1&limit=20
 export async function listDeliveries(req, res) {
@@ -37,6 +38,8 @@ export async function cancel(req, res) {
   const delivery = await cancelDelivery(req.params.id, req.body.reason);
 
   res.status(200).json({ success: true, message: "Delivery cancelled", data: { delivery } });
+
+  notifyDelivery(delivery.id);
 }
 
 // PATCH /api/v1/admin/deliveries/:id/return   { "note": "..." } (note optional)
@@ -45,6 +48,8 @@ export async function returnDelivery(req, res) {
   const delivery = await markReturned(req.params.id, note);
 
   res.status(200).json({ success: true, message: "Delivery marked as returned", data: { delivery } });
+
+  notifyDelivery(delivery.id);
 }
 
 // POST /api/v1/admin/deliveries/:id/release   { "reason": "..." }
@@ -52,11 +57,21 @@ export async function release(req, res) {
   const delivery = await releaseDelivery(req.params.id, req.body.reason);
 
   res.status(200).json({ success: true, message: "Delivery released back to the queue", data: { delivery } });
+
+  notifyDelivery(delivery.id);
 }
 
 // POST /api/v1/admin/deliveries/:id/reassign   { "reason": "...", "riderId": "..." (optional) }
 export async function reassign(req, res) {
-  const result = await reassignDelivery(req.params.id, req.body);
+  let result;
+
+  try {
+    result = await reassignDelivery(req.params.id, req.body);
+  } finally {
+    // Reassign is two steps. Even if the second one fails, the first one (releasing the rider)
+    // already happened, so everyone involved must hear about it either way.
+    notifyDelivery(req.params.id);
+  }
 
   res.status(201).json({
     success: true,
